@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — NIBS Connect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --bg:#0f1923; --bg2:#162231; --bg3:#1c2d40;
+      --surface:#1e2e42; --surface2:#243549;
+      --border:rgba(255,255,255,.07); --border-gold:rgba(201,147,58,.25);
+      --gold:#c9933a; --gold-light:#e8b86d;
+      --text:#e2e8f0; --text-dim:#7a9ab8; --text-muted:#4a6580;
+      --green:#22c55e; --red:#ef4444; --blue:#3b82f6; --purple:#a855f7;
+      --shadow:0 4px 20px rgba(0,0,0,.3);
+      --sidebar-w:220px; --topbar-h:58px;
+      --ff-display:'Cormorant Garamond',Georgia,serif;
+      --ff-body:'DM Sans',sans-serif;
+      --ease:cubic-bezier(0.16,1,0.3,1);
+    }
+    html,body{height:100%;}
+    body{font-family:var(--ff-body);background:var(--bg);color:var(--text);overflow-x:hidden;}
+    a{text-decoration:none;color:inherit;}
+    button{font-family:var(--ff-body);cursor:pointer;border:none;background:none;}
+    input,select{font-family:var(--ff-body);}
+
+    /* TOPBAR */
+    .topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);background:var(--bg2);display:flex;align-items:center;padding:0 1.25rem;gap:1rem;z-index:100;border-bottom:1px solid var(--border);}
+    .topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-light),var(--gold));}
+    .topbar-brand{display:flex;align-items:center;gap:.65rem;width:var(--sidebar-w);flex-shrink:0;}
+    .topbar-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--gold),var(--gold-light));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;}
+    .topbar-name{font-family:var(--ff-display);font-size:1.1rem;font-weight:700;color:var(--text);letter-spacing:.03em;}
+    .topbar-name span{color:var(--gold-light);}
+    .admin-badge{background:rgba(201,147,58,.18);border:1px solid var(--border-gold);color:var(--gold-light);font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:.18rem .55rem;border-radius:99px;margin-left:.35rem;}
+    .topbar-right{margin-left:auto;display:flex;align-items:center;gap:.7rem;}
+    .tb-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:.85rem;transition:background .2s,color .2s;position:relative;}
+    .tb-icon:hover{background:rgba(255,255,255,.07);color:var(--text);}
+    .notif-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--gold);border-radius:50%;border:1.5px solid var(--bg2);}
+    .admin-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;color:#fff;box-shadow:0 0 0 2px rgba(124,58,237,.4);}
+    .hamburger{display:none;color:var(--text-dim);font-size:1rem;padding:.4rem;}
+
+    /* LAYOUT */
+    .layout{display:flex;padding-top:var(--topbar-h);min-height:100vh;}
+
+    /* SIDEBAR */
+    .sidebar{position:fixed;top:var(--topbar-h);left:0;width:var(--sidebar-w);height:calc(100vh - var(--topbar-h));background:var(--bg2);display:flex;flex-direction:column;overflow-y:auto;border-right:1px solid var(--border);transition:transform .35s var(--ease);z-index:90;}
+    .sidebar::-webkit-scrollbar{width:3px;}
+    .sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.07);border-radius:99px;}
+    .sb-sec{padding:1.1rem .9rem .4rem;}
+    .sb-lbl{font-size:.64rem;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--text-muted);padding:0 .5rem;margin-bottom:.35rem;}
+    .sb-link{display:flex;align-items:center;gap:.65rem;padding:.52rem .68rem;border-radius:9px;font-size:.84rem;font-weight:500;color:var(--text-dim);transition:background .2s,color .2s;margin-bottom:.1rem;position:relative;}
+    .sb-link i{width:15px;text-align:center;font-size:.82rem;flex-shrink:0;}
+    .sb-link:hover{background:rgba(255,255,255,.05);color:var(--text);}
+    .sb-link.active{background:rgba(201,147,58,.13);color:var(--gold-light);}
+    .sb-link.active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:var(--gold);border-radius:0 3px 3px 0;}
+    .sb-badge{margin-left:auto;background:rgba(239,68,68,.2);color:#fca5a5;font-size:.65rem;font-weight:700;padding:.1rem .4rem;border-radius:99px;}
+    .sb-badge.blue{background:rgba(59,130,246,.2);color:#93c5fd;}
+    .sb-bottom{margin-top:auto;padding:1rem .9rem;border-top:1px solid var(--border);}
+    .admin-info{display:flex;align-items:center;gap:.65rem;}
+    .admin-av-sm{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;color:#fff;flex-shrink:0;}
+    .admin-name{font-size:.84rem;font-weight:600;color:var(--text);}
+    .admin-role{font-size:.7rem;color:var(--text-muted);}
+
+    /* MAIN */
+    .main{margin-left:var(--sidebar-w);flex:1;padding:1.5rem;display:flex;flex-direction:column;gap:1.25rem;}
+
+    /* CARD */
+    .card{background:var(--surface);border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow);}
+    .card-hdr{padding:.9rem 1.15rem .75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+    .card-ttl{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);display:flex;align-items:center;gap:.45rem;}
+    .card-ttl i{color:var(--gold);}
+    .card-body{padding:1.1rem;}
+
+    /* KPI ROW */
+    .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+    .kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.25rem;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;}
+    .kpi-card:hover{border-color:var(--border-gold);transform:translateY(-2px);}
+    .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+    .kpi-card.gold::before{background:linear-gradient(90deg,var(--gold),var(--gold-light));}
+    .kpi-card.green::before{background:linear-gradient(90deg,#16a34a,#4ade80);}
+    .kpi-card.blue::before{background:linear-gradient(90deg,#2563eb,#60a5fa);}
+    .kpi-card.purple::before{background:linear-gradient(90deg,#7c3aed,#c084fc);}
+    .kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem;}
+    .kpi-lbl{font-size:.76rem;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--text-dim);}
+    .kpi-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+    .kpi-icon.gold{background:rgba(201,147,58,.15);color:var(--gold);}
+    .kpi-icon.green{background:rgba(34,197,94,.12);color:#22c55e;}
+    .kpi-icon.blue{background:rgba(59,130,246,.12);color:#3b82f6;}
+    .kpi-icon.purple{background:rgba(168,85,247,.12);color:#a855f7;}
+    .kpi-val{font-family:var(--ff-display);font-size:2rem;font-weight:700;color:var(--text);line-height:1;}
+    .kpi-delta{font-size:.74rem;margin-top:.35rem;display:flex;align-items:center;gap:.3rem;}
+    .delta-up{color:#22c55e;} .delta-dn{color:#ef4444;} .delta-neu{color:var(--text-dim);}
+    .kpi-sparkline{margin-top:.6rem;}
+
+    /* CHARTS ROW */
+    .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
+    .chart-wrap{position:relative;height:220px;}
+
+    /* TABLE */
+    .table-wrap{overflow-x:auto;}
+    table{width:100%;border-collapse:collapse;}
+    th{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--text-dim);padding:.7rem 1rem;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+    td{padding:.72rem 1rem;font-size:.85rem;color:var(--text);border-bottom:1px solid rgba(255,255,255,.04);}
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:rgba(255,255,255,.02);}
+    .td-av{display:flex;align-items:center;gap:.65rem;}
+    .av-sm{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:700;flex-shrink:0;}
+    .td-name{font-weight:600;color:var(--text);}
+    .td-sub{font-size:.72rem;color:var(--text-dim);}
+    .pill{display:inline-flex;align-items:center;padding:.2rem .65rem;border-radius:99px;font-size:.72rem;font-weight:600;}
+    .pill-green{background:rgba(34,197,94,.12);color:#4ade80;}
+    .pill-gold{background:rgba(201,147,58,.12);color:var(--gold-light);}
+    .pill-red{background:rgba(239,68,68,.12);color:#fca5a5;}
+    .pill-blue{background:rgba(59,130,246,.12);color:#93c5fd;}
+    .pill-purple{background:rgba(168,85,247,.12);color:#d8b4fe;}
+    .tbl-action{padding:.3rem .55rem;border-radius:6px;font-size:.75rem;font-weight:600;transition:background .2s;}
+    .act-view{color:#60a5fa;background:rgba(59,130,246,.1);}
+    .act-view:hover{background:rgba(59,130,246,.2);}
+    .act-edit{color:var(--gold-light);background:rgba(201,147,58,.1);margin-left:.3rem;}
+    .act-edit:hover{background:rgba(201,147,58,.2);}
+    .act-del{color:#fca5a5;background:rgba(239,68,68,.1);margin-left:.3rem;}
+    .act-del:hover{background:rgba(239,68,68,.2);}
+
+    /* TABLE TOOLBAR */
+    .tbl-toolbar{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;}
+    .tbl-search{position:relative;flex:1;min-width:180px;}
+    .tbl-search i{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.8rem;pointer-events:none;}
+    .tbl-search input{width:100%;padding:.48rem .9rem .48rem 2.2rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px;font-size:.84rem;color:var(--text);outline:none;transition:border-color .2s;}
+    .tbl-search input::placeholder{color:var(--text-muted);}
+    .tbl-search input:focus{border-color:var(--gold);}
+    .tbl-filter{padding:.45rem .85rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px;font-size:.82rem;color:var(--text);outline:none;transition:border-color .2s;}
+    .tbl-filter:focus{border-color:var(--gold);}
+    .btn-add{padding:.45rem 1rem;background:linear-gradient(135deg,#b07d2a,var(--gold));border-radius:8px;color:#fff;font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:.4rem;box-shadow:0 2px 10px rgba(201,147,58,.25);transition:box-shadow .2s,transform .15s;white-space:nowrap;}
+    .btn-add:hover{box-shadow:0 4px 16px rgba(201,147,58,.4);transform:translateY(-1px);}
+
+    /* RECENT ACTIVITY */
+    .activity-feed{display:flex;flex-direction:column;gap:.1rem;}
+    .af-item{display:flex;align-items:flex-start;gap:.8rem;padding:.65rem .2rem;border-bottom:1px solid rgba(255,255,255,.04);}
+    .af-item:last-child{border-bottom:none;}
+    .af-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;flex-shrink:0;margin-top:.05rem;}
+    .af-info{flex:1;}
+    .af-msg{font-size:.83rem;color:var(--text);line-height:1.45;}
+    .af-time{font-size:.72rem;color:var(--text-dim);margin-top:.2rem;}
+
+    /* STATUS SUMMARY */
+    .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;}
+    .status-item{background:var(--bg3);border-radius:10px;padding:.75rem .9rem;border:1px solid var(--border);}
+    .status-lbl{font-size:.74rem;color:var(--text-dim);margin-bottom:.3rem;}
+    .status-val{font-family:var(--ff-display);font-size:1.5rem;font-weight:700;color:var(--text);}
+    .status-bar{height:4px;background:rgba(255,255,255,.06);border-radius:99px;margin-top:.45rem;overflow:hidden;}
+    .status-fill{height:100%;border-radius:99px;transition:width 1s var(--ease);}
+
+    /* ALERT BANNER */
+    .alert-banner{background:rgba(201,147,58,.08);border:1px solid var(--border-gold);border-radius:12px;padding:.85rem 1.1rem;display:flex;align-items:center;gap:.9rem;}
+    .alert-icon{color:var(--gold-light);font-size:1rem;flex-shrink:0;}
+    .alert-text{font-size:.85rem;color:var(--text);}
+    .alert-text strong{color:var(--gold-light);}
+    .alert-close{margin-left:auto;color:var(--text-muted);font-size:.85rem;flex-shrink:0;transition:color .2s;}
+    .alert-close:hover{color:var(--text);}
+
+    /* PAGINATION */
+    .pagination{display:flex;align-items:center;gap:.4rem;padding:.75rem 1.1rem;border-top:1px solid var(--border);}
+    .pg-info{font-size:.78rem;color:var(--text-dim);flex:1;}
+    .pg-btn{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;color:var(--text-dim);transition:background .2s,color .2s;}
+    .pg-btn:hover{background:rgba(255,255,255,.07);color:var(--text);}
+    .pg-btn.active{background:rgba(201,147,58,.18);color:var(--gold-light);}
+
+    /* TABS */
+    .tabs{display:flex;gap:.25rem;background:var(--bg3);border-radius:10px;padding:.3rem;width:fit-content;}
+    .tab-btn{padding:.38rem .9rem;border-radius:8px;font-size:.82rem;font-weight:600;color:var(--text-dim);transition:background .2s,color .2s;}
+    .tab-btn.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.2);}
+    .tab-btn:hover:not(.active){color:var(--text);}
+
+    /* MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:1.75rem;width:100%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:popIn .3s var(--ease) both;}
+    @keyframes popIn{from{opacity:0;transform:scale(.93) translateY(12px);}to{opacity:1;transform:scale(1) translateY(0);}}
+    .modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+    .modal-title{font-family:var(--ff-display);font-size:1.4rem;font-weight:700;color:var(--text);}
+    .modal-close{color:var(--text-dim);font-size:.9rem;transition:color .2s;}
+    .modal-close:hover{color:var(--text);}
+    .modal-field{margin-bottom:1rem;}
+    .modal-label{display:block;font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:.4rem;}
+    .modal-input,.modal-select{width:100%;padding:.72rem .9rem;background:var(--bg3);border:1.5px solid var(--border);border-radius:9px;font-size:.9rem;color:var(--text);outline:none;transition:border-color .2s;}
+    .modal-input::placeholder{color:var(--text-muted);}
+    .modal-input:focus,.modal-select:focus{border-color:var(--gold);}
+    .modal-select option{background:var(--bg2);}
+    .modal-row{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;}
+    .modal-footer{display:flex;gap:.7rem;margin-top:1.5rem;}
+    .btn-cancel{flex:1;padding:.75rem;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text-dim);font-size:.9rem;font-weight:500;transition:border-color .2s,color .2s;}
+    .btn-cancel:hover{border-color:var(--gold);color:var(--text);}
+    .btn-save{flex:2;padding:.75rem;background:linear-gradient(135deg,#b07d2a,var(--gold));border-radius:9px;color:#fff;font-size:.9rem;font-weight:600;box-shadow:0 3px 12px rgba(201,147,58,.3);transition:box-shadow .2s;}
+    .btn-save:hover{box-shadow:0 5px 20px rgba(201,147,58,.45);}
+
+    /* MOBILE */
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:89;backdrop-filter:blur(3px);}
+    .sidebar-overlay.show{display:block;}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+    .fade-in{animation:fadeUp .45s var(--ease) both;}
+
+    @media(max-width:1100px){.kpi-row{grid-template-columns:repeat(2,1fr)}.charts-row{grid-template-columns:1fr}}
+    @media(max-width:860px){.topbar-brand{width:auto}.hamburger{display:flex}.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0;padding:1rem}.kpi-row{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:540px){.kpi-row{grid-template-columns:1fr}.tbl-toolbar{flex-direction:column;align-items:stretch}}
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+  <div class="topbar-brand">
+    <div class="topbar-logo">🎓</div>
+    <span class="topbar-name">NIBS <span>Connect</span></span>
+    <span class="admin-badge">Admin</span>
+  </div>
+  <div class="topbar-right">
+    <button class="tb-icon" id="notifBtn"><i class="fas fa-bell"></i><span class="notif-dot"></span></button>
+    <button class="tb-icon" title="Settings"><i class="fas fa-gear"></i></button>
+    <div class="admin-av">SA</div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-sec">
+      <div class="sb-lbl">Overview</div>
+      <a href="#" class="sb-link active" onclick="showSection('dashboard',this)"><i class="fas fa-gauge-high"></i> Dashboard</a>
+      <a href="#" class="sb-link" onclick="showSection('analytics',this)"><i class="fas fa-chart-line"></i> Analytics</a>
+    </div>
+    <div class="sb-sec">
+      <div class="sb-lbl">Management</div>
+      <a href="#" class="sb-link" onclick="showSection('users',this)"><i class="fas fa-users"></i> Students <span class="sb-badge blue" id="studentCount">—</span></a>
+      <a href="#" class="sb-link" onclick="showSection('posts',this)"><i class="fas fa-newspaper"></i> Posts <span class="sb-badge" id="flaggedCount">3</span></a>
+      <a href="#" class="sb-link" onclick="showSection('clubs',this)"><i class="fas fa-shield"></i> Clubs</a>
+      <a href="#" class="sb-link" onclick="showSection('events',this)"><i class="fas fa-calendar-days"></i> Events</a>
+      <a href="#" class="sb-link" onclick="showSection('materials',this)"><i class="fas fa-book-open"></i> Materials</a>
+    </div>
+    <div class="sb-sec">
+      <div class="sb-lbl">System</div>
+      <a href="#" class="sb-link"><i class="fas fa-shield-halved"></i> Moderation</a>
+      <a href="#" class="sb-link"><i class="fas fa-sliders"></i> Settings</a>
+    </div>
+    <div class="sb-bottom">
+      <div class="admin-info">
+        <div class="admin-av-sm">SA</div>
+        <div>
+          <div class="admin-name" id="adminName">System Admin</div>
+          <div class="admin-role">Super Administrator</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="overlay"></div>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ALERT -->
+    <div class="alert-banner" id="alertBanner">
+      <i class="fas fa-triangle-exclamation alert-icon"></i>
+      <div class="alert-text"><strong>3 posts flagged</strong> for review by the moderation system. <a href="#" style="color:var(--gold-light);text-decoration:underline;">Review now →</a></div>
+      <button class="alert-close" onclick="document.getElementById('alertBanner').style.display='none'"><i class="fas fa-xmark"></i></button>
+    </div>
+
+    <!-- SECTION: DASHBOARD -->
+    <div id="sec-dashboard">
+
+      <!-- Page header -->
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.75rem;">
+        <div>
+          <div style="font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:.2rem;">Overview</div>
+          <h1 style="font-family:var(--ff-display);font-size:1.75rem;font-weight:700;color:var(--text);line-height:1.1;">Platform Dashboard</h1>
+        </div>
+        <div style="display:flex;gap:.7rem;align-items:center;">
+          <div class="tabs" id="periodTabs">
+            <button class="tab-btn active" onclick="switchPeriod('7d',this)">7 Days</button>
+            <button class="tab-btn" onclick="switchPeriod('30d',this)">30 Days</button>
+            <button class="tab-btn" onclick="switchPeriod('all',this)">All Time</button>
+          </div>
+          <button class="btn-add" onclick="exportData()"><i class="fas fa-download"></i> Export</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-row" id="kpiRow"></div>
+
+      <!-- Charts -->
+      <div class="charts-row" style="margin-top:1.25rem;">
+        <div class="card">
+          <div class="card-hdr">
+            <span class="card-ttl"><i class="fas fa-user-plus"></i> New Registrations</span>
+            <span style="font-size:.75rem;color:var(--text-dim)" id="regPeriodLabel">Last 7 days</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap"><canvas id="regChart"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">
+            <span class="card-ttl"><i class="fas fa-chart-pie"></i> Students by Department</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap" style="height:200px;display:flex;align-items:center;justify-content:center;">
+              <canvas id="deptChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom row -->
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.25rem;margin-top:1.25rem;" id="bottomRow">
+
+        <!-- Recent students table -->
+        <div class="card">
+          <div class="card-hdr">
+            <span class="card-ttl"><i class="fas fa-users"></i> Recent Students</span>
+            <button class="btn-add" style="font-size:.76rem;padding:.35rem .8rem;" onclick="showSection('users',document.querySelector('.sb-link:nth-child(3)'))">View All</button>
+          </div>
+          <div class="table-wrap">
+            <table id="recentStudentsTable"></table>
+          </div>
+        </div>
+
+        <!-- Activity feed + status -->
+        <div style="display:flex;flex-direction:column;gap:1.25rem;">
+          <div class="card">
+            <div class="card-hdr"><span class="card-ttl"><i class="fas fa-bolt"></i> Live Activity</span><span class="live-dot" style="width:8px;height:8px;background:#22c55e;border-radius:50%;display:inline-block;animation:pulse 1.5s infinite;"></span></div>
+            <div class="card-body" style="padding:.6rem .9rem;"><div class="activity-feed" id="activityFeed"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-ttl"><i class="fas fa-server"></i> Platform Health</span></div>
+            <div class="card-body" style="padding:.8rem .9rem;"><div class="status-grid" id="statusGrid"></div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SECTION: STUDENTS -->
+    <div id="sec-users" style="display:none;">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.75rem;">
+        <div>
+          <div style="font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:.2rem;">Management</div>
+          <h1 style="font-family:var(--ff-display);font-size:1.75rem;font-weight:700;color:var(--text);">Student Management</h1>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="tbl-toolbar">
+            <div class="tbl-search"><i class="fas fa-magnifying-glass"></i><input type="text" id="userSearch" placeholder="Search students…" oninput="filterStudents(this.value)"></div>
+            <select class="tbl-filter" id="deptFilter" onchange="filterStudents()">
+              <option value="">All Departments</option>
+              <option>Information Technology</option>
+              <option>Business Management</option>
+              <option>Accounting</option>
+              <option>Engineering</option>
+              <option>Hospitality</option>
+            </select>
+            <select class="tbl-filter" id="statusFilter" onchange="filterStudents()">
+              <option value="">All Status</option>
+              <option>Active</option>
+              <option>Inactive</option>
+              <option>Suspended</option>
+            </select>
+            <button class="btn-add" onclick="openModal()"><i class="fas fa-plus"></i> Add Student</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="fullStudentsTable"></table></div>
+        <div class="pagination">
+          <span class="pg-info" id="pgInfo">Showing 1–10 of 42</span>
+          <button class="pg-btn" onclick="changePage(-1)"><i class="fas fa-chevron-left"></i></button>
+          <button class="pg-btn active" id="pg1">1</button>
+          <button class="pg-btn" id="pg2">2</button>
+          <button class="pg-btn" id="pg3">3</button>
+          <button class="pg-btn" onclick="changePage(1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: POSTS -->
+    <div id="sec-posts" style="display:none;">
+      <div style="margin-bottom:1.1rem;">
+        <div style="font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:.2rem;">Management</div>
+        <h1 style="font-family:var(--ff-display);font-size:1.75rem;font-weight:700;color:var(--text);">Post Moderation</h1>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <span class="card-ttl"><i class="fas fa-flag"></i> Posts Requiring Review</span>
+          <div class="tabs"><button class="tab-btn active">Flagged</button><button class="tab-btn">All Posts</button><button class="tab-btn">Removed</button></div>
+        </div>
+        <div class="table-wrap"><table id="postsTable"></table></div>
+      </div>
+    </div>
+
+    <!-- SECTION: CLUBS -->
+    <div id="sec-clubs" style="display:none;">
+      <div style="margin-bottom:1.1rem;">
+        <div style="font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:.2rem;">Management</div>
+        <h1 style="font-family:var(--ff-display);font-size:1.75rem;font-weight:700;color:var(--text);">Club Management</h1>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-ttl"><i class="fas fa-shield"></i> All Clubs</span><button class="btn-add" onclick="openClubModal()"><i class="fas fa-plus"></i> New Club</button></div>
+        <div class="table-wrap"><table id="clubsTable"></table></div>
+      </div>
+    </div>
+
+    <!-- SECTION: EVENTS -->
+    <div id="sec-events" style="display:none;">
+      <div style="margin-bottom:1.1rem;">
+        <div style="font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:.2rem;">Management</div>
+        <h1 style="font-family:var(--ff-display);font-size:1.75rem;font-weight:700;color:var(--text);">Events Management</h1>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-ttl"><i class="fas fa-calendar-days"></i> All Events</span><button class="btn-add"><i class="fas fa-plus"></i> Create Event</button></div>
+        <div class="table-wrap"><table id="eventsTable"></table></div>
+      </div>
+    </div>
+
+    <!-- SECTION: MATERIALS -->
+    <div id="sec-materials" style="display:none;">
+      <div style="margin-bottom:1.1rem;">
+        <div style="font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:.2rem;">Management</div>
+        <h1 style="font-family:var(--ff-display);font-size:1.75rem;font-weight:700;color:var(--text);">Study Materials</h1>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-ttl"><i class="fas fa-book-open"></i> All Materials</span></div>
+        <div class="table-wrap"><table id="materialsTable"></table></div>
+      </div>
+    </div>
+
+    <!-- SECTION: ANALYTICS -->
+    <div id="sec-analytics" style="display:none;">
+      <div style="margin-bottom:1.1rem;">
+        <div style="font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:.2rem;">Insights</div>
+        <h1 style="font-family:var(--ff-display);font-size:1.75rem;font-weight:700;color:var(--text);">Platform Analytics</h1>
+      </div>
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-hdr"><span class="card-ttl"><i class="fas fa-chart-bar"></i> Monthly Engagement</span></div>
+          <div class="card-body"><div class="chart-wrap" style="height:240px;"><canvas id="engagementChart"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-ttl"><i class="fas fa-chart-area"></i> Content Posted per Month</span></div>
+          <div class="card-body"><div class="chart-wrap" style="height:240px;"><canvas id="contentChart"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ADD STUDENT MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h2 class="modal-title">Add New Student</h2>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-row">
+      <div class="modal-field"><label class="modal-label">First Name</label><input class="modal-input" id="m-fname" placeholder="Amara"></div>
+      <div class="modal-field"><label class="modal-label">Last Name</label><input class="modal-input" id="m-lname" placeholder="Osei"></div>
+    </div>
+    <div class="modal-field"><label class="modal-label">Email</label><input class="modal-input" id="m-email" placeholder="amara.osei@nibs.ac.ke" type="email"></div>
+    <div class="modal-row">
+      <div class="modal-field"><label class="modal-label">Student ID</label><input class="modal-input" id="m-sid" placeholder="NIBS/2025/042"></div>
+      <div class="modal-field"><label class="modal-label">Year</label>
+        <select class="modal-select" id="m-year"><option value="">Select</option><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option></select>
+      </div>
+    </div>
+    <div class="modal-field"><label class="modal-label">Department</label>
+      <select class="modal-select" id="m-dept">
+        <option value="">Select department</option>
+        <option>Information Technology</option><option>Business Management</option><option>Accounting</option><option>Engineering</option><option>Hospitality</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveStudent()"><i class="fas fa-user-plus"></i> Add Student</button>
+    </div>
+  </div>
+</div>
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+<script src="../js/admin-page.js"></script>
+
+</body>
+</html>

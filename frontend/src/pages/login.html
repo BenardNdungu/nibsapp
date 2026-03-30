@@ -1,0 +1,684 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — NIBS Connect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+ 
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    :root {
+      --ink:        #0d1b2a;
+      --ink-light:  #3d5166;
+      --ink-muted:  #7a8fa3;
+      --gold:       #c9933a;
+      --gold-light: #e8b86d;
+      --cream:      #faf7f2;
+      --white:      #ffffff;
+      --border:     rgba(201,147,58,.22);
+      --glass:      rgba(255,255,255,.06);
+ 
+      --ff-display: 'Cormorant Garamond', Georgia, serif;
+      --ff-body:    'DM Sans', sans-serif;
+ 
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+ 
+    html { height: 100%; }
+ 
+    body {
+      font-family: var(--ff-body);
+      background: var(--ink);
+      color: var(--white);
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+ 
+    /* ─── Layout ────────────────────────────────────────────────────── */
+    .page {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+    }
+ 
+    /* ─── Left Panel — Brand ────────────────────────────────────────── */
+    .brand-panel {
+      position: relative;
+      background: var(--ink);
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+ 
+    /* animated mesh background */
+    .brand-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 20% 30%, rgba(201,147,58,.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, rgba(59,130,246,.12) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 40% at 50% 110%, rgba(201,147,58,.08) 0%, transparent 50%);
+      animation: meshDrift 12s ease-in-out infinite alternate;
+    }
+ 
+    @keyframes meshDrift {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(2%, 3%) scale(1.03); }
+      100% { transform: translate(-1%, -2%) scale(1.01); }
+    }
+ 
+    /* grid lines decoration */
+    .brand-panel::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(201,147,58,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,147,58,.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+ 
+    .brand-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+ 
+    .logo-mark {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 0 0 1px rgba(201,147,58,.4), 0 8px 24px rgba(201,147,58,.25);
+    }
+ 
+    .logo-text {
+      font-family: var(--ff-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+      color: var(--white);
+    }
+ 
+    .logo-text span { color: var(--gold-light); }
+ 
+    .brand-center {
+      position: relative;
+      z-index: 2;
+      padding: 2rem 0;
+    }
+ 
+    .brand-tagline {
+      font-family: var(--ff-display);
+      font-size: clamp(2.4rem, 4vw, 3.4rem);
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--white);
+      margin-bottom: 1.5rem;
+    }
+ 
+    .brand-tagline em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+ 
+    .brand-desc {
+      font-size: .95rem;
+      line-height: 1.75;
+      color: var(--ink-muted);
+      max-width: 380px;
+    }
+ 
+    /* floating stat cards */
+    .stat-row {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+    }
+ 
+    .stat-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: .9rem 1.2rem;
+      backdrop-filter: blur(12px);
+      flex: 1;
+      animation: floatCard 6s ease-in-out infinite;
+    }
+ 
+    .stat-card:nth-child(2) { animation-delay: -2s; }
+    .stat-card:nth-child(3) { animation-delay: -4s; }
+ 
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-5px); }
+    }
+ 
+    .stat-num {
+      font-family: var(--ff-display);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+ 
+    .stat-label {
+      font-size: .75rem;
+      color: var(--ink-muted);
+      margin-top: .15rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+ 
+    .brand-bottom {
+      position: relative;
+      z-index: 2;
+    }
+ 
+    .brand-quote {
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--ink-muted);
+      line-height: 1.6;
+      padding-left: 1rem;
+      border-left: 2px solid var(--gold);
+    }
+ 
+    /* ─── Right Panel — Form ────────────────────────────────────────── */
+    .form-panel {
+      background: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+      position: relative;
+    }
+ 
+    .form-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+    }
+ 
+    .form-card {
+      width: 100%;
+      max-width: 420px;
+      animation: riseIn .7s var(--ease-out-expo) both;
+    }
+ 
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+ 
+    .form-header {
+      margin-bottom: 2.5rem;
+    }
+ 
+    .form-eyebrow {
+      font-size: .75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      color: var(--gold);
+      margin-bottom: .6rem;
+    }
+ 
+    .form-title {
+      font-family: var(--ff-display);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.1;
+      margin-bottom: .5rem;
+    }
+ 
+    .form-subtitle {
+      font-size: .9rem;
+      color: var(--ink-light);
+      line-height: 1.5;
+    }
+ 
+    /* ─── Form Fields ───────────────────────────────────────────────── */
+    .field {
+      margin-bottom: 1.4rem;
+    }
+ 
+    .field-label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--ink-light);
+      margin-bottom: .5rem;
+    }
+ 
+    .field-wrap {
+      position: relative;
+    }
+ 
+    .field-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      font-size: .9rem;
+      pointer-events: none;
+      transition: color .25s;
+    }
+ 
+    .field-input {
+      width: 100%;
+      padding: .875rem 1rem .875rem 2.8rem;
+      background: var(--white);
+      border: 1.5px solid rgba(0,0,0,.12);
+      border-radius: 10px;
+      font-family: var(--ff-body);
+      font-size: .95rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+ 
+    .field-input::placeholder { color: #b0bbc8; }
+ 
+    .field-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,147,58,.12);
+    }
+ 
+    .field-wrap:focus-within .field-icon { color: var(--gold); }
+ 
+    /* password toggle */
+    .eye-toggle {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--ink-muted);
+      font-size: .9rem;
+      padding: 0;
+      transition: color .2s;
+    }
+ 
+    .eye-toggle:hover { color: var(--ink); }
+ 
+    /* ─── Options Row ───────────────────────────────────────────────── */
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.75rem;
+    }
+ 
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .85rem;
+      color: var(--ink-light);
+      cursor: pointer;
+      user-select: none;
+    }
+ 
+    .checkbox-label input[type="checkbox"] { display: none; }
+ 
+    .checkbox-box {
+      width: 17px; height: 17px;
+      border: 1.5px solid rgba(0,0,0,.2);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s;
+      flex-shrink: 0;
+    }
+ 
+    .checkbox-label input:checked + .checkbox-box {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+ 
+    .checkbox-label input:checked + .checkbox-box::after {
+      content: '';
+      width: 9px; height: 5px;
+      border-left: 2px solid white;
+      border-bottom: 2px solid white;
+      transform: rotate(-45deg) translate(1px, -1px);
+      display: block;
+    }
+ 
+    .forgot-link {
+      font-size: .85rem;
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color .2s;
+    }
+ 
+    .forgot-link:hover { color: var(--gold-light); text-decoration: underline; }
+ 
+    /* ─── Submit Button ─────────────────────────────────────────────── */
+    .btn-login {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, #b07d2a, var(--gold) 50%, var(--gold-light));
+      background-size: 200% 100%;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-family: var(--ff-body);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: .03em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      box-shadow: 0 4px 20px rgba(201,147,58,.35);
+      transition: background-position .35s, box-shadow .25s, transform .15s;
+      position: relative;
+      overflow: hidden;
+    }
+ 
+    .btn-login::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(255,255,255,.12), transparent);
+      border-radius: inherit;
+    }
+ 
+    .btn-login:hover {
+      background-position: 100% 0;
+      box-shadow: 0 6px 28px rgba(201,147,58,.5);
+      transform: translateY(-1px);
+    }
+ 
+    .btn-login:active { transform: translateY(0); box-shadow: 0 3px 14px rgba(201,147,58,.4); }
+ 
+    .btn-login.loading .btn-text { opacity: 0; }
+    .btn-login.loading .btn-spinner { display: block !important; }
+ 
+    .btn-spinner {
+      display: none !important;
+      position: absolute;
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+ 
+    @keyframes spin { to { transform: rotate(360deg); } }
+ 
+    /* ─── Divider ───────────────────────────────────────────────────── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+ 
+    .divider-line { flex: 1; height: 1px; background: rgba(0,0,0,.1); }
+    .divider-text { font-size: .8rem; color: var(--ink-muted); white-space: nowrap; }
+ 
+    /* ─── Register Link ─────────────────────────────────────────────── */
+    .register-row {
+      text-align: center;
+      font-size: .88rem;
+      color: var(--ink-light);
+    }
+ 
+    .register-row a {
+      color: var(--gold);
+      font-weight: 600;
+      text-decoration: none;
+      transition: color .2s;
+    }
+ 
+    .register-row a:hover { color: var(--ink); text-decoration: underline; }
+ 
+    /* ─── Toast ─────────────────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      z-index: 999;
+      background: var(--ink);
+      color: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: .9rem 1.25rem;
+      font-size: .88rem;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+      transform: translateX(120%);
+      transition: transform .4s var(--ease-out-expo);
+      max-width: 320px;
+    }
+ 
+    .toast.show { transform: translateX(0); }
+    .toast.error  { border-color: rgba(239,68,68,.4); }
+    .toast.error .toast-icon { color: #ef4444; }
+    .toast.success { border-color: rgba(34,197,94,.4); }
+    .toast.success .toast-icon { color: #22c55e; }
+ 
+    /* ─── Responsive ────────────────────────────────────────────────── */
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; }
+ 
+      .brand-panel {
+        padding: 2rem 1.5rem 2.5rem;
+        min-height: auto;
+      }
+ 
+      .brand-center { padding: 1.5rem 0; }
+ 
+      .stat-row { gap: .75rem; }
+ 
+      .brand-quote { display: none; }
+ 
+      .form-panel { padding: 2.5rem 1.5rem; }
+    }
+ 
+    @media (max-width: 460px) {
+      .stat-row { display: none; }
+      .brand-tagline { font-size: 2rem; }
+    }
+ 
+    /* ─── Field validation states ───────────────────────────────────── */
+    .field-input.invalid {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239,68,68,.1);
+    }
+ 
+    .field-error {
+      display: none;
+      font-size: .78rem;
+      color: #ef4444;
+      margin-top: .35rem;
+      align-items: center;
+      gap: .3rem;
+    }
+ 
+    .field-error.visible { display: flex; }
+  </style>
+</head>
+ 
+<body>
+  <div class="page">
+ 
+    <!-- ── Left: Brand Panel ── -->
+    <aside class="brand-panel">
+      <div class="brand-top">
+        <div class="logo-mark">🎓</div>
+        <span class="logo-text">NIBS <span>Connect</span></span>
+      </div>
+ 
+      <div class="brand-center">
+        <h2 class="brand-tagline">
+          Your gateway to<br>
+          <em>academic excellence</em><br>
+          awaits.
+        </h2>
+        <p class="brand-desc">
+          NIBS Connect brings together students, faculty, and resources 
+          in one seamless platform — built for the modern learner.
+        </p>
+ 
+        <div class="stat-row">
+          <div class="stat-card">
+            <div class="stat-num">4,200+</div>
+            <div class="stat-label">Students</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">180+</div>
+            <div class="stat-label">Courses</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">98%</div>
+            <div class="stat-label">Satisfaction</div>
+          </div>
+        </div>
+      </div>
+ 
+      <div class="brand-bottom">
+        <p class="brand-quote">
+          "Knowledge is the most powerful asset — 
+          we exist to make it accessible."<br>
+          <strong style="color:var(--ink-muted);font-style:normal;font-size:.82rem;">— NIBS Vision Statement</strong>
+        </p>
+      </div>
+    </aside>
+ 
+    <!-- ── Right: Form Panel ── -->
+    <main class="form-panel">
+      <div class="form-card">
+ 
+        <div class="form-header">
+          <p class="form-eyebrow">Student Portal</p>
+          <h1 class="form-title">Welcome back</h1>
+          <p class="form-subtitle">Sign in to access your courses, grades, and campus resources.</p>
+        </div>
+ 
+        <form id="loginForm" novalidate>
+ 
+          <!-- Email -->
+          <div class="field" id="emailField">
+            <label class="field-label" for="email">Email address</label>
+            <div class="field-wrap">
+              <i class="fas fa-envelope field-icon"></i>
+              <input
+                type="email"
+                id="email"
+                class="field-input"
+                placeholder="your.name@nibs.ac.ke"
+                autocomplete="email"
+                required
+              >
+            </div>
+            <p class="field-error" id="emailError">
+              <i class="fas fa-circle-exclamation"></i>
+              <span>Please enter a valid email address.</span>
+            </p>
+          </div>
+ 
+          <!-- Password -->
+          <div class="field" id="passwordField">
+            <label class="field-label" for="password">Password</label>
+            <div class="field-wrap">
+              <i class="fas fa-lock field-icon"></i>
+              <input
+                type="password"
+                id="password"
+                class="field-input"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              >
+              <button type="button" class="eye-toggle" id="eyeToggle" aria-label="Toggle password visibility">
+                <i class="fas fa-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+            <p class="field-error" id="passwordError">
+              <i class="fas fa-circle-exclamation"></i>
+              <span>Password must be at least 8 characters.</span>
+            </p>
+          </div>
+ 
+          <!-- Options -->
+          <div class="options-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="remember">
+              <span class="checkbox-box"></span>
+              Remember me
+            </label>
+            <a href="forgot-password.html" class="forgot-link">Forgot password?</a>
+          </div>
+ 
+          <!-- Submit -->
+          <button type="submit" class="btn-login" id="loginBtn">
+            <div class="btn-spinner"></div>
+            <span class="btn-text">
+              <i class="fas fa-arrow-right-to-bracket"></i>
+              Sign In
+            </span>
+          </button>
+ 
+        </form>
+ 
+        <div class="divider">
+          <div class="divider-line"></div>
+          <span class="divider-text">New to NIBS Connect?</span>
+          <div class="divider-line"></div>
+        </div>
+ 
+        <div class="register-row">
+          <a href="register.html">Create your account →</a>
+        </div>
+ 
+      </div><!-- /form-card -->
+    </main>
+ 
+  </div><!-- /page -->
+ 
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="alert" aria-live="polite">
+    <i class="toast-icon fas fa-circle-info"></i>
+    <span id="toastMsg"></span>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../js/login-page.js"></script>
+</body>
+</html>
+ 
